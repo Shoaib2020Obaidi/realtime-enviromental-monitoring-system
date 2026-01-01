@@ -1,0 +1,1170 @@
+* { margin: 0; padding: 0; box-sizing: border-box }
+html, body, #root { height: 100%; width: 100% }
+
+.app-root { 
+  display: flex; 
+  flex-direction: column; 
+  height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  position: relative;
+}
+
+/* LOADING ANIMATION */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  animation: fadeOut 0.5s ease-in-out 1.5s forwards;
+}
+
+@keyframes fadeOut {
+  from { opacity: 1; visibility: visible; }
+  to { opacity: 0; visibility: hidden; }
+}
+
+.loading-spinner {
+  width: 60px;
+  height: 60px;
+  border: 4px solid #ecf0f1;
+  border-top: 4px solid #0e640e;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 16px;
+}
+
+@keyframes spin { 0% { transform: rotate(0deg) } 100% { transform: rotate(360deg) } }
+
+.loading-text { font-size: 16px; color: #2c3e50; font-weight: 500; letter-spacing: 0.5px }
+
+/* HEADER */
+
+/* HEADER */
+.header {
+  display: grid;
+  /* shrink left columns to 120px each; compress center and right */
+  grid-template-columns: 1fr 1.5fr 1.5fr 3.5fr;
+  align-items: center;
+  background: #ffffff;
+  padding: 4px 6px;
+  border-bottom: 1px solid #efefef;
+  gap: 6px;
+  min-height: 50px;
+  overflow: visible;
+}
+
+/* Place weather pane (temp + dates) across the first two columns */
+.header > .weather-card {display: flex;flex-direction: row; justify-content: space-between; }
+.header > .date-group {  display:flex; flex-direction:row; gap:6px; align-items:center; margin-right:20px }
+.header > .header-center { grid-column: 3; justify-self: center }
+.header > .header-right {display: flex; flex-direction: row; }
+
+.header-left-section,
+.header-center-section,
+.header-right-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-left-section {
+  flex: 0 0 auto;
+}
+
+.header-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-top: 0px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Weather pane (left header) */
+.weather-pane {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.weather-card {
+  width: 130px;
+  padding: 5px 6px;
+  background: #ffffff;
+margin-right: 4px;
+  display: flex;
+  flex-direction:row;
+  gap: 5px;
+  justify-content: center;
+  align-items: center;
+ 
+}
+.weather-stats{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+.weather-meta {
+  font-size: 10px;
+  color: #666;
+}
+
+.weather-temp-main {
+  font-size: 14px;
+  font-weight: 800;
+  color: #111;
+  line-height: 1;
+}
+
+.weather-temp-unit { font-size: 11px; color: #222; font-weight: 700 }
+
+.date-card.big, .hijri-card.big {
+  min-width: 100px;
+ 
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid #efefef;
+  border-radius: 6px;
+  text-align: center;
+}
+
+.date-day.big { font-size: 18px; font-weight: 800 }
+.date-year { font-size: 13px; color: #222; font-weight: 700 }
+
+/* Trend & live data */
+.trend-view-btn {
+  padding: 6px 10px;
+  background: #ffffff;
+  border: 1px solid #e6e6e6;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+  font-weight: 800;
+  font-size: 15px;
+  cursor: pointer;
+}
+.trend-view-btn .trend-sub { font-size: 12px; width:50px;height: 50px; color: #9aa0a6; font-weight: 600 }
+
+.live-data-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.live-ring {
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: linear-gradient(90deg, rgba(0,0,0,0.02), rgba(0,0,0,0.01));
+  box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+  position: relative;
+}
+.live-ring::before {
+  content: "";
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid rgba(102,187,106,0.18);
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,0.5);
+  display: inline-block;
+  animation: rotate 2s linear infinite;
+}
+.live-dot { width:10px; height:10px; border-radius:50%; background:#66bb6a; position:absolute }
+
+.live-spinner-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px rgba(102,187,106,0.12);
+  animation: spin 1.2s linear infinite;
+}
+
+@keyframes rotate { from { transform: rotate(0deg) } to { transform: rotate(360deg) } }
+
+/* Header right buttons */
+.link-buttons { display:flex; flex-direction:column; gap:4px; margin-right:4px }
+.link-buttons .url-btn { padding: 4px 8px; width: 110px; text-align:center; border: 1px solid #e6e6e6; border-radius: 6px; background: #fff; font-size: 12px; font-weight:700 }
+.side-buttons { display:flex; flex-direction:column; gap:4px }
+.side-panel-btn { display:flex; align-items:center; gap:4px; padding:4px 6px; border:1px solid #eee; background:#fff; border-radius:6px; min-width:auto; font-size:11px }
+.side-panel-btn .side-icon { width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; background:#fafafa; border-radius:6px }
+.side-panel-btn .side-text { font-weight:700; color:#333; font-size:11px }
+.notif-btn { padding:0; border:none }
+.notification-center-inline { display:block }
+
+/* Outside Temperature Card (visual match to reference) */
+.outside-temp-card {
+  width: 220px;
+  padding: 10px 12px;
+  background: #ffffff;
+  border-radius: 8px;
+  border: 1px solid #ececec;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.03);
+}
+
+.outside-temp-title {
+  font-size: 16px;
+  font-weight: 900;
+  color: #111;
+  line-height: 1;
+}
+
+.outside-temp-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #9aa0a6;
+  font-size: 12px;
+}
+
+.outside-temp-meta .meta-icon { margin-left: 6px }
+
+.outside-temp-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+}
+
+.temp-number {
+  font-size: 28px;
+  font-weight: 900;
+  color: #222;
+  line-height: 1;
+  letter-spacing: -0.4px;
+}
+
+.temp-unit {
+  font-size: 14px;
+  color: #222;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: baseline;
+  margin-top: 2px;
+}
+
+.temp-unit .deg { font-size: 12px; transform: translateY(-1px); display:inline-block }
+
+.outside-temp-divider {
+  height: 1px;
+  background: #e6e6e6;
+  margin: 12px 0 8px 0;
+}
+
+.outside-temp-metrics {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.metric-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.metric-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.metric-icon {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.metric-label {
+  font-size: 12px;
+  color: #666;
+  font-weight: 600;
+}
+
+.metric-value {
+  font-size: 13px;
+  font-weight: 800;
+  color: #333;
+}
+
+.aq-dot {
+  width: 10px;
+  height: 10px;
+  background: #4caf50;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Date Card */
+.date-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 12px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #ececec;
+  min-width: 85px;
+  text-align: center;
+}
+
+.date-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  margin-bottom: 2px;
+}
+
+.date-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.date-day-month {
+  font-size: 13px;
+  font-weight: 800;
+  color: #1f2629;
+  line-height: 1.1;
+}
+
+.date-year {
+  font-size: 13px;
+  font-weight: 800;
+  color: #1f2629;
+  line-height: 1.1;
+}
+
+.date-label {
+  font-size: 10px;
+  color: #8a8f93;
+  font-weight: 600;
+  line-height: 1;
+  margin-top: 2px;
+}
+
+/* Islamic Calendar */
+.islamic-calendar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 12px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #ececec;
+  min-width: 85px;
+  text-align: center;
+}
+
+.islamic-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  margin-bottom: 2px;
+}
+
+.islamic-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.islamic-date {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1f2629;
+  line-height: 1.1;
+}
+
+.islamic-label {
+  font-size: 10px;
+  color: #8a8f93;
+  font-weight: 600;
+  line-height: 1;
+  margin-top: 2px;
+}
+
+/* Trend View */
+.trend-view {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #e0e0e0;
+}
+
+.trend-icon {
+  font-size: 18px;
+}
+
+.trend-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.trend-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #2c2c2c;
+  line-height: 1.2;
+}
+
+.trend-subtitle {
+  font-size: 10px;
+  color: #999;
+  line-height: 1.2;
+}
+
+/* Live Data */
+.live-data {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #e0e0e0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #2c2c2c;
+}
+
+.live-pulse {
+  width: 8px;
+  height: 8px;
+  background: #4caf50;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+  flex-shrink: 0;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1 }
+  50% { opacity: 0.5 }
+}
+
+/* Header Buttons */
+.header-btn {
+  padding: 6px 10px;
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 600;
+  color: #666;
+  transition: all 0.2s;
+}
+
+.header-btn:hover {
+  background: #f9f9f9;
+  border-color: #d0d0d0;
+}
+
+.button-link-1 {
+  color: #2c2c2c;
+  border: 2px solid #2c2c2c;
+}
+
+.button-link-1:hover {
+  background: #f0f0f0;
+}
+
+.button-link-2 {
+  color: #d84315;
+}
+
+/* Settings Button */
+.settings-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.settings-btn:hover {
+  background: #f9f9f9;
+  border-color: #d0d0d0;
+}
+
+/* Language Toggle */
+.lang-toggle {
+  padding: 8px 12px;
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  color: #666;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.lang-toggle:hover {
+  background: #f9f9f9;
+  border-color: #d0d0d0;
+}
+
+/* Notification Button */
+.notification-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.notification-btn:hover {
+  background: #f9f9f9;
+  border-color: #d0d0d0;
+}
+
+.notification-badge {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background: #f44336;
+  color: white;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  top: -6px;
+  right: -6px;
+  border: 2px solid white;
+}
+
+/* Notification Center Wrapper */
+.notification-center-wrapper {
+  position: relative;
+}
+
+/* Notification Panel */
+.notification-panel {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 8px;
+  width: 350px;
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  max-height: 500px;
+  display: flex;
+  flex-direction: column;
+}
+
+.notification-panel-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid #e0e0e0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.notification-panel-header h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #2c2c2c;
+}
+
+.clear-all-btn {
+  background: none;
+  border: none;
+  color: #d84315;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0;
+  transition: color 0.2s;
+}
+
+.clear-all-btn:hover {
+  color: #bf360c;
+}
+
+/* Notification Panel List */
+.notification-panel-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.empty-state {
+  padding: 40px 16px;
+  text-align: center;
+  color: #999;
+}
+
+.empty-icon {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+.empty-state p {
+  margin: 0;
+}
+
+/* Notification Item */
+.notification-item {
+  padding: 12px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  cursor: pointer;
+  background: white;
+  display: flex;
+  gap: 12px;
+  transition: background 0.2s;
+}
+
+.notification-item:hover {
+  background: #f9f9f9;
+}
+
+.notification-item.unread {
+  background: #f5f5f5;
+}
+
+.notification-left-indicator {
+  width: 4px;
+  background: transparent;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.notification-item.unread .notification-left-indicator {
+  background: #2196f3;
+}
+
+.notification-item-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-item-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #2c2c2c;
+  margin-bottom: 2px;
+}
+
+.notification-item-message {
+  font-size: 11px;
+  color: #666;
+  margin-bottom: 4px;
+}
+
+.notification-item-time {
+  font-size: 10px;
+  color: #999;
+}
+
+.notification-item-icon {
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+/* Notification Panel Footer */
+.notification-panel-footer {
+  padding: 12px 16px;
+  border-top: 1px solid #e0e0e0;
+  text-align: center;
+}
+
+.view-all-btn {
+  background: none;
+  border: none;
+  color: #2196f3;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.view-all-btn:hover {
+  color: #1976d2;
+}
+
+/* MAIN GRID */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  grid-template-rows: auto 1fr;
+  gap: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Backwards-compatible aliases for markup (App.tsx uses these class names) */
+.main-layout {
+  display: grid;
+  grid-template-columns: 1fr 350px;
+  grid-template-rows: 1fr;
+  gap: 0;
+  flex: 1;
+  overflow: hidden;
+  align-items: start;
+  /* Ensure the grid can shrink properly inside the flex column layout */
+  /* header is now 50px high */
+  height: calc(100vh - 50px);
+  min-height: 0;
+}
+
+.map-container {
+  grid-column: 1;
+  position: relative;
+  overflow: hidden;
+  /* give the map a bit more vertical room */
+  padding: 4px 6px 6px 6px;
+  background: #ffffff;
+  align-self: stretch;
+  min-height: 0;
+}
+
+.map-container .leaflet-container {
+  /* fill available container height (parent handles calc) */
+  height: 100%;
+  width: 100%;
+  border-radius: 2px;
+}
+
+.right-panel {
+  grid-column: 2;
+  background: #ffffff;
+  border-left: 1px solid #e0e0e0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 12px 13px 12px;
+  align-self: stretch;
+}
+
+.stats-panel {
+  grid-column: 1 / 3;
+  display: flex;
+  gap: 48px;
+  padding: 16px 24px;
+  background: white;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: #999;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.stat-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: #2c2c2c;
+
+}
+
+/* Side panel content (right column) */
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+.side-panel-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #2c2c2c;
+}
+.side-panel-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.side-metric-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.side-metric-label { font-size: 12px; color: #888; font-weight: 700 }
+.side-metric-value { font-size: 16px; font-weight: 800; color: #1f2d3d }
+.side-panel-divider { height: 1px; background: #eee; margin: 8px 0 }
+.side-panel-updated { font-size: 11px; color: #999 }
+
+.stat-info {
+  font-size: 11px;
+  color: #999;
+}
+
+.map-section {
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.map-header {
+  padding: 12px 24px;
+  background: white;
+  border-bottom: 1px solid #ecf0f1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.label-select {
+  min-width: 200px;
+}
+
+.map-loading {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #7f8c8d;
+  background: #ecf0f1;
+}
+
+/* Dropdown control inside map */
+.map-label-control {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 100000;
+  background: rgba(255,255,255,0.95);
+  padding: 6px;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+}
+
+.map-label-control .label-select {
+  min-width: 160px;
+}
+
+/* react-select (classNamePrefix=rs) styling to match screenshot */
+.map-label-control .rs__control {
+  min-width: 160px;
+  height: 36px;
+  border-radius: 4px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  box-shadow: none;
+  z-index: 100001;
+}
+.map-label-control .rs__control--is-focused {
+  border-color: #1f6feb;
+  box-shadow: 0 0 0 3px rgba(31,111,235,0.08);
+}
+.map-label-control .rs__single-value {
+  font-weight: 600;
+  color: #0f172a;
+}
+.map-label-control .rs__indicator {
+  padding: 4px 6px;
+}
+.map-label-control .rs__menu {
+  z-index: 100002;
+}
+.rs__menu-list {
+  max-height: 200px;
+}
+
+/* Ensure portal menu displays above leaflet overlays */
+.rs__menu.portal { z-index: 999999 !important; }
+
+.sidebar {
+  grid-column: 2;
+  grid-row: 2;
+  background: #fafafa;
+  border-left: 1px solid #e0e0e0;
+  overflow-y: auto;
+  padding: 0;
+}
+
+/* ROOM INFO PANEL */
+.room-info-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  height: 100%;
+  overflow-y: auto;
+  padding: 0;
+}
+
+.panel-header {
+  padding: 16px;
+  border-bottom: 1px solid #e0e0e0;
+  background: white;
+}
+
+.panel-header h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #2c2c2c;
+  margin: 0;
+}
+
+.features-summary {
+  padding: 12px 16px;
+  background: white;
+  border-bottom: 1px solid #e0e0e0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.feature-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.feature-label {
+  color: #666;
+  font-weight: 600;
+}
+
+.feature-value {
+  color: #2c2c2c;
+  font-weight: 700;
+}
+
+.panel-divider {
+  height: 1px;
+  background: #e0e0e0;
+}
+
+.last-update {
+  padding: 12px 16px;
+  background: white;
+  border-bottom: 1px solid #e0e0e0;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.update-label {
+  color: #999;
+  font-weight: 600;
+}
+
+.update-value {
+  color: #2c2c2c;
+}
+
+.metrics-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: #e0e0e0;
+  padding: 8px 0;
+}
+
+.metric-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: white;
+  font-size: 13px;
+}
+
+.metric-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.metric-icon {
+  font-size: 20px;
+  width: 36px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.metric-icon img {
+  width: 24px;
+  height: 24px;
+  display: inline-block;
+}
+
+.counter-icon img { width: 28px; height: 28px; display:inline-block }
+
+.metric-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.metric-label {
+  font-size: 12px;
+  color: #999;
+  font-weight: 500;
+}
+
+.metric-value {
+  font-size: 13px;
+  font-weight: 700;
+  color: #2c2c2c;
+}
+
+.threshold-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.threshold-dot.green {
+  background: #4caf50;
+}
+
+.threshold-dot.yellow {
+  background: #ffc107;
+}
+
+.threshold-dot.red {
+  background: #f44336;
+}
+
+.charts-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  background: white;
+}
+
+.chart-wrapper {
+  position: relative;
+  height: 80px;
+  background: #f5f5f5;
+  border-radius: 4px;
+  padding: 8px;
+}
+
+.alerts-section {
+  background: #fff3e0;
+  border-top: 1px solid #ffe0b2;
+  padding: 12px 16px;
+  margin-top: auto;
+}
+
+.alerts-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.alerts-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #e74c3c;
+}
+
+.alerts-icon {
+  font-size: 20px;
+}
+
+.alert-item {
+  font-size: 12px;
+  color: #c0392b;
+  margin-bottom: 4px;
+}
+
+.alert-footer {
+  font-size: 11px;
+  color: #e74c3c;
+  text-decoration: underline;
+  cursor: pointer;
+  margin-top: 6px;
+}
+
+.popup-content { 
+  min-width: 180px 
+}
+
+/* RTL helpers when Arabic selected */
+.app-root[dir="rtl"] {
+  direction: rtl;
+}
+
+.app-root[dir="rtl"] .map-label-control {
+  right: auto;
+  left: 12px;
+}
+
+.app-root[dir="rtl"] .right-panel,
+.app-root[dir="rtl"] .room-info-panel,
+.app-root[dir="rtl"] .panel-header {
+  text-align: right;
+}
+
+.app-root[dir="rtl"] .header {
+  direction: rtl;
+}
+
+.app-root[dir="rtl"] .label-select {
+  direction: rtl;
+}
