@@ -1,5 +1,8 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { MapContainer, TileLayer, Polygon, useMap } from "react-leaflet";
+import "leaflet/dist/leaflet.css";
+import L from "leaflet";
 import { 
   Cloud, 
   Thermometer, 
@@ -21,12 +24,63 @@ import {
   Download,
 } from "lucide-react";
 
+// Fix for default marker icons in Leaflet
+delete (L.Icon.Default.prototype as any)._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png",
+  iconUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png",
+  shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png",
+});
+
 // Mock Data & Constants
 const ROOMS = [
-  { id: '0/50', label: 'label 0/50', status: 'normal' },
-  { id: '12/68', label: 'label 12/68', status: 'warning' },
-  { id: '34/92', label: 'label 34/92', status: 'critical' },
+  { 
+    id: '0/50', 
+    label: 'label 0/50', 
+    status: 'normal',
+    positions: [
+      [21.4225, 39.8262],
+      [21.4230, 39.8262],
+      [21.4230, 39.8272],
+      [21.4225, 39.8272]
+    ]
+  },
+  { 
+    id: '12/68', 
+    label: 'label 12/68', 
+    status: 'warning',
+    positions: [
+      [21.4215, 39.8252],
+      [21.4220, 39.8252],
+      [21.4220, 39.8262],
+      [21.4215, 39.8262]
+    ]
+  },
+  { 
+    id: '34/92', 
+    label: 'label 34/92', 
+    status: 'critical',
+    positions: [
+      [21.4205, 39.8242],
+      [21.4210, 39.8242],
+      [21.4210, 39.8252],
+      [21.4205, 39.8252]
+    ]
+  },
 ];
+
+const MAKKAH_CENTER: [number, number] = [21.4225, 39.8262];
+
+// Component to handle map view updates
+function MapUpdater({ selectedRoom }: { selectedRoom: any }) {
+  const map = useMap();
+  useEffect(() => {
+    if (selectedRoom) {
+      map.setView(selectedRoom.positions[0], 17);
+    }
+  }, [selectedRoom, map]);
+  return null;
+}
 
 export default function Home() {
   const [loading, setLoading] = useState(true);
@@ -39,17 +93,9 @@ export default function Home() {
     return () => clearTimeout(timer);
   }, []);
 
-  const handleNotificationClick = () => {
-    setShowNotifications(true);
-  };
-
-  const handleTrendClick = () => {
-    setShowTrends(true);
-  };
-
-  const handleAlertClick = () => {
-    setShowNotifications(true);
-  };
+  const handleNotificationClick = () => setShowNotifications(true);
+  const handleTrendClick = () => setShowTrends(true);
+  const handleAlertClick = () => setShowNotifications(true);
 
   if (loading) {
     return (
@@ -145,13 +191,12 @@ export default function Home() {
 
       <main className="flex-1 flex overflow-hidden p-6 gap-6">
         <div className="flex-1 bg-white rounded-xl border border-[#efefef] shadow-sm relative overflow-hidden flex flex-col">
-          <div className="absolute top-4 right-4 z-10">
+          <div className="absolute top-4 right-4 z-[1000]">
             <div className="relative group">
               <div className="bg-white border border-[#efefef] rounded shadow-sm px-3 py-1 flex items-center gap-4 text-xs font-bold w-48 justify-between cursor-pointer group-hover:bg-gray-50">
                 <span>{selectedRoom.label}</span>
                 <ChevronDown className="w-3 h-3" />
               </div>
-              {/* Mock dropdown content */}
               <div className="absolute top-full right-0 mt-1 w-full bg-white border border-[#efefef] rounded shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all">
                 {ROOMS.map(room => (
                   <div 
@@ -166,31 +211,34 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="absolute top-4 left-4 z-10 flex flex-col gap-1">
-            <button className="w-8 h-8 bg-white border border-[#efefef] rounded shadow-sm flex items-center justify-center font-bold text-lg hover:bg-gray-50 cursor-pointer">+</button>
-            <button className="w-8 h-8 bg-white border border-[#efefef] rounded shadow-sm flex items-center justify-center font-bold text-lg hover:bg-gray-50 cursor-pointer">-</button>
-          </div>
-
-          <div className="flex-1 bg-[#f4f1ea] relative cursor-crosshair">
-            <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(#111 0.5px, transparent 0.5px)', backgroundSize: '20px 20px' }} />
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <div className="w-3/4 h-3/4 rotate-[-15deg] scale-110">
-                <svg viewBox="0 0 500 400" className="w-full h-full drop-shadow-2xl">
-                  <path 
-                    fill={selectedRoom.id === '0/50' ? '#fb923c' : '#66bb6a'} 
-                    className="hover:fill-orange-400 transition-colors pointer-events-auto cursor-pointer"
-                    d="M100,200 L150,150 L250,120 L350,140 L450,200 L420,300 L300,350 L150,320 Z" 
-                    onClick={() => setSelectedRoom(ROOMS[0])}
-                  />
-                  <path 
-                    fill={selectedRoom.id === '12/68' ? '#fb923c' : '#4caf50'} 
-                    className="hover:fill-orange-400 transition-colors pointer-events-auto cursor-pointer"
-                    d="M150,180 L200,160 L280,150 L320,170 L380,210 L350,280 L250,310 L180,280 Z" 
-                    onClick={() => setSelectedRoom(ROOMS[1])}
-                  />
-                </svg>
-              </div>
-            </div>
+          <div className="flex-1 relative z-0">
+            <MapContainer 
+              center={MAKKAH_CENTER} 
+              zoom={16} 
+              style={{ height: "100%", width: "100%" }}
+              zoomControl={true}
+            >
+              <TileLayer
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              />
+              <MapUpdater selectedRoom={selectedRoom} />
+              {ROOMS.map(room => (
+                <Polygon
+                  key={room.id}
+                  positions={room.positions as L.LatLngExpression[]}
+                  pathOptions={{
+                    fillColor: selectedRoom.id === room.id ? '#fb923c' : (room.status === 'critical' ? '#ef4444' : room.status === 'warning' ? '#eab308' : '#22c55e'),
+                    fillOpacity: 0.6,
+                    color: '#fff',
+                    weight: 2
+                  }}
+                  eventHandlers={{
+                    click: () => setSelectedRoom(room)
+                  }}
+                />
+              ))}
+            </MapContainer>
           </div>
         </div>
 
