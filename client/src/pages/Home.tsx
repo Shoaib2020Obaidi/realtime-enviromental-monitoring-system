@@ -24,7 +24,8 @@ import {
   X,
   Download,
   Sun,
-  Clock
+  Clock,
+  RefreshCw
 } from "lucide-react";
 
 // Fix for default marker icons in Leaflet
@@ -108,6 +109,17 @@ export default function Home() {
   const [showTrends, setShowTrends] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [time, setTime] = useState(new Date());
+  
+  // Feature 12: Manual values for testing
+  const [manualValues, setManualValues] = useState<Record<string, string>>({
+    'Temperature': '38',
+    'Humidity': '35',
+    'CO2': '450',
+    'Air Pressure': '1017',
+    'Air Quality': '35',
+    'Oxygen Level': '35',
+    'PM2.5': '80'
+  });
 
   useEffect(() => {
     const timer = setTimeout(() => setLoading(false), 1500);
@@ -133,6 +145,16 @@ export default function Home() {
     if (!selectedRoom && searchQuery === "") return ROOMS;
     return ROOMS.filter(r => r.label.toLowerCase().includes(searchQuery.toLowerCase()));
   }, [searchQuery, selectedRoom]);
+
+  const resetManualValues = (val: string = "0") => {
+    const newValues = { ...manualValues };
+    Object.keys(newValues).forEach(key => newValues[key] = val);
+    setManualValues(newValues);
+  };
+
+  const updateManualValue = (key: string, val: string) => {
+    setManualValues(prev => ({ ...prev, [key]: val }));
+  };
 
   if (loading) {
     return (
@@ -249,10 +271,10 @@ export default function Home() {
         </div>
       </header>
 
-      <main className="flex-1 flex overflow-hidden p-6 gap-6">
+      <main className="flex-1 flex overflow-hidden p-6 gap-6 relative z-0">
         <div className="flex-1 bg-white rounded-xl border border-[#efefef] shadow-sm relative overflow-hidden flex flex-col">
           {/* Feature 2: Label-Search Dropdown */}
-          <div className="absolute top-4 right-4 z-[1000]">
+          <div className="absolute top-4 right-4 z-[400]">
             <div className="relative group">
               <div className="bg-white border border-[#efefef] rounded shadow-sm px-3 py-1 flex items-center gap-4 text-xs font-bold w-48 justify-between cursor-pointer group-hover:bg-gray-50">
                 <input 
@@ -312,14 +334,19 @@ export default function Home() {
                   }}
                 >
                   <Popup>
-                    <div className="p-2 min-w-[150px]">
+                    <div className="p-2 min-w-[180px]">
                       <h4 className="font-black text-sm mb-2 border-b pb-1">{room.label}</h4>
                       <div className="space-y-1 text-[10px]">
-                        <div className="flex justify-between"><span>Temp:</span><span className="font-bold">38°C</span></div>
-                        <div className="flex justify-between"><span>Humidity:</span><span className="font-bold">35%</span></div>
-                        <div className="flex justify-between"><span>CO2:</span><span className="font-bold">450 ppm</span></div>
-                        <div className="flex justify-between"><span>Oxygen:</span><span className="font-bold">35</span></div>
-                        <div className="flex justify-between"><span>Status:</span><span className={`font-bold uppercase ${room.status === 'critical' ? 'text-red-500' : 'text-green-500'}`}>{room.status}</span></div>
+                        {Object.entries(manualValues).map(([key, value]) => (
+                          <div key={key} className="flex justify-between">
+                            <span>{key}:</span>
+                            <span className="font-bold">{value} {key === 'Temperature' ? '°C' : key === 'Humidity' ? '%' : key === 'CO2' ? 'ppm' : key === 'Air Pressure' ? 'mbar' : ''}</span>
+                          </div>
+                        ))}
+                        <div className="flex justify-between border-t mt-1 pt-1">
+                          <span>Status:</span>
+                          <span className={`font-bold uppercase ${room.status === 'critical' ? 'text-red-500' : room.status === 'warning' ? 'text-yellow-600' : 'text-green-500'}`}>{room.status}</span>
+                        </div>
                       </div>
                     </div>
                   </Popup>
@@ -329,7 +356,7 @@ export default function Home() {
           </div>
         </div>
 
-        <aside className="w-[320px] flex flex-col gap-6 overflow-y-auto pr-2 custom-scrollbar">
+        <aside className="w-[320px] flex flex-col gap-6 overflow-y-auto pr-2 custom-scrollbar relative z-0">
           {/* Feature 11: Static Data */}
           <div className="bg-white rounded-xl border border-[#efefef] p-6 shadow-sm space-y-4">
             <div className="flex items-center gap-4">
@@ -354,20 +381,29 @@ export default function Home() {
 
           <div className="bg-white rounded-xl border border-[#efefef] p-6 shadow-sm flex flex-col min-h-fit">
             <div className="flex items-center justify-between mb-4">
-              <span className="text-sm font-black text-[#1a1a1a]">Label {selectedRoom?.label || "---"} Information</span>
-              <span className="text-[8px] font-bold text-muted-foreground">Last Update: {new Date().toLocaleTimeString()}</span>
+              <div className="flex flex-col">
+                <span className="text-sm font-black text-[#1a1a1a]">Label {selectedRoom?.label || "---"} Information</span>
+                <span className="text-[8px] font-bold text-muted-foreground uppercase">Live API Testing Mode</span>
+              </div>
+              <button 
+                onClick={() => resetManualValues()} 
+                className="p-1 hover:bg-gray-100 rounded transition-colors"
+                title="Reset values to 0"
+              >
+                <RefreshCw className="w-3 h-3 text-gray-400" />
+              </button>
             </div>
             
-            {/* Feature 12: Side Panel Data */}
+            {/* Feature 12: Side Panel Data with Manual Input */}
             <div className="space-y-3 mb-6">
               {[
-                { label: 'Temperature', value: '38 °C', icon: <Thermometer className="w-4 h-4" /> },
-                { label: 'Humidity', value: '35 %', icon: <Droplets className="w-4 h-4" /> },
-                { label: 'CO2', value: '450 ppm', icon: <Cloud className="w-4 h-4" />, status: 'green' },
-                { label: 'Air Pressure', value: '1017 mbar', icon: <Wind className="w-4 h-4" /> },
-                { label: 'Air Quality', value: '35', icon: <Activity className="w-4 h-4" />, status: 'green' },
-                { label: 'Oxygen Level', value: '35', icon: <Activity className="w-4 h-4" />, status: 'red' },
-                { label: 'PM2.5', value: '80 μg/m³', icon: <Activity className="w-4 h-4" /> }
+                { label: 'Temperature', icon: <Thermometer className="w-4 h-4" />, unit: '°C' },
+                { label: 'Humidity', icon: <Droplets className="w-4 h-4" />, unit: '%' },
+                { label: 'CO2', icon: <Cloud className="w-4 h-4" />, unit: 'ppm', status: 'green' },
+                { label: 'Air Pressure', icon: <Wind className="w-4 h-4" />, unit: 'mbar' },
+                { label: 'Air Quality', icon: <Activity className="w-4 h-4" />, unit: '', status: 'green' },
+                { label: 'Oxygen Level', icon: <Activity className="w-4 h-4" />, unit: '', status: 'red' },
+                { label: 'PM2.5', icon: <Activity className="w-4 h-4" />, unit: 'μg/m³' }
               ].map((item, i) => (
                 <div key={i} className="flex items-center justify-between group py-0.5">
                   <div className="flex items-center gap-3">
@@ -375,7 +411,13 @@ export default function Home() {
                     <span className="text-xs font-bold text-[#666]">{item.label}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-black">{item.value}</span>
+                    <input 
+                      type="text" 
+                      value={manualValues[item.label]} 
+                      onChange={(e) => updateManualValue(item.label, e.target.value)}
+                      className="w-12 text-right bg-gray-50 border-none rounded text-xs font-black p-0.5 focus:ring-1 focus:ring-green-500"
+                    />
+                    <span className="text-[10px] font-bold text-gray-400 min-w-[20px]">{item.unit}</span>
                     {item.status && (
                       <div className={`w-2 h-2 rounded-full ${item.status === 'green' ? 'bg-green-500' : 'bg-red-500'}`} />
                     )}
@@ -384,7 +426,7 @@ export default function Home() {
               ))}
             </div>
 
-            {/* Feature 13: Temperature & Oxygen Charts (Moved above alerts as per request) */}
+            {/* Feature 13: Temperature & Oxygen Charts */}
             <div className="space-y-4 border-t border-[#efefef] pt-4 mb-6">
               <div className="flex flex-col">
                 <span className="text-[10px] font-bold text-muted-foreground uppercase mb-2">Temperature History</span>
@@ -435,7 +477,7 @@ export default function Home() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/20 backdrop-blur-sm z-[60] flex items-center justify-center p-4"
+            className="fixed inset-0 bg-black/20 backdrop-blur-sm z-[100] flex items-center justify-center p-4"
             onClick={() => setShowNotifications(false)}
           >
             <motion.div 
@@ -494,7 +536,7 @@ export default function Home() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/20 backdrop-blur-sm z-[60] flex items-center justify-center p-4"
+            className="fixed inset-0 bg-black/20 backdrop-blur-sm z-[100] flex items-center justify-center p-4"
             onClick={() => setShowTrends(false)}
           >
             <motion.div 
