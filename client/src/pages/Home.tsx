@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MapContainer, TileLayer, Polygon, useMap } from "react-leaflet";
+import { MapContainer, TileLayer, Polygon, useMap, Popup, useMapEvents } from "react-leaflet";
+import { LineChart, Line, BarChart, Bar, ResponsiveContainer, Tooltip } from "recharts";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { 
@@ -22,6 +23,8 @@ import {
   AlertTriangle,
   X,
   Download,
+  Sun,
+  Clock
 } from "lucide-react";
 
 // Fix for default marker icons in Leaflet
@@ -71,37 +74,71 @@ const ROOMS = [
 
 const MAKKAH_CENTER: [number, number] = [21.4225, 39.8262];
 
+const MOCK_CHART_DATA = Array.from({ length: 12 }).map((_, i) => ({
+  time: `${i * 2}:00`,
+  temp: 30 + Math.random() * 10,
+  oxygen: 18 + Math.random() * 4
+}));
+
 // Component to handle map view updates
 function MapUpdater({ selectedRoom }: { selectedRoom: any }) {
   const map = useMap();
   useEffect(() => {
-    if (selectedRoom) {
+    if (selectedRoom && selectedRoom.id !== 'all' && selectedRoom.id !== 'none') {
       map.setView(selectedRoom.positions[0], 17);
     }
   }, [selectedRoom, map]);
   return null;
 }
 
+// Component to handle map clicks for deselection
+function MapEvents({ onMapClick }: { onMapClick: () => void }) {
+  useMapEvents({
+    click: () => {
+      onMapClick();
+    },
+  });
+  return null;
+}
+
 export default function Home() {
   const [loading, setLoading] = useState(true);
-  const [selectedRoom, setSelectedRoom] = useState(ROOMS[1]);
+  const [selectedRoom, setSelectedRoom] = useState<any>(ROOMS[1]);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showTrends, setShowTrends] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [time, setTime] = useState(new Date());
 
   useEffect(() => {
     const timer = setTimeout(() => setLoading(false), 1500);
-    return () => clearTimeout(timer);
+    const timeInterval = setInterval(() => setTime(new Date()), 1000);
+    return () => {
+      clearTimeout(timer);
+      clearInterval(timeInterval);
+    };
   }, []);
 
-  const handleNotificationClick = () => setShowNotifications(true);
+  const handleNotificationClick = () => {
+    const audio = new Audio("https://assets.mixkit.co/active_storage/sfx/2358/2358-preview.mp3");
+    audio.play().catch(() => {});
+    setShowNotifications(true);
+  };
+  
   const handleTrendClick = () => setShowTrends(true);
   const handleAlertClick = () => setShowNotifications(true);
+
+  const filteredRooms = useMemo(() => {
+    if (selectedRoom?.id === 'none') return [];
+    if (selectedRoom?.id === 'all') return ROOMS;
+    if (!selectedRoom && searchQuery === "") return ROOMS;
+    return ROOMS.filter(r => r.label.toLowerCase().includes(searchQuery.toLowerCase()));
+  }, [searchQuery, selectedRoom]);
 
   if (loading) {
     return (
       <div className="fixed inset-0 bg-white flex flex-col items-center justify-center z-[100]">
         <div className="w-16 h-16 border-4 border-gray-100 border-t-green-600 rounded-full animate-spin mb-4" />
-        <span className="text-sm font-bold tracking-widest text-gray-800">SYSTEM INITIALIZING...</span>
+        <span className="text-sm font-bold tracking-widest text-gray-800 uppercase">System Initializing...</span>
       </div>
     );
   }
@@ -112,23 +149,42 @@ export default function Home() {
       <header className="bg-white border-b border-[#efefef] px-6 py-2 sticky top-0 z-50">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-6">
-            <div className="flex flex-col">
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Outside Temperature</span>
-              <div className="flex items-center gap-2">
-                <span className="text-3xl font-black text-[#111]">42.3°C</span>
-                <div className="flex flex-col text-[8px] text-muted-foreground leading-tight">
+            {/* Feature 10: Outside Temperature Pane */}
+            <div className="flex items-center gap-4 border border-[#efefef] rounded-lg p-3 bg-white shadow-sm min-w-[220px]">
+              <div className="flex flex-col">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Makkah</span>
                   <div className="flex items-center gap-1">
-                    <Cloud className="w-2 h-2" /> Air Quality <span className="text-green-600 font-bold">35</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Wind className="w-2 h-2" /> Wind <span className="text-[#333] font-bold">12 km/h</span>
+                    <Sun className="w-3 h-3 text-yellow-500" />
+                    <span className="text-[8px] font-bold">Sunny</span>
                   </div>
                 </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-3xl font-black text-[#111]">42.3°C</span>
+                  <div className="flex flex-col text-[8px] text-muted-foreground leading-tight gap-0.5">
+                    <div className="flex items-center gap-1 bg-green-50 px-1 rounded">
+                      <Cloud className="w-2 h-2 text-green-600" /> <span className="text-green-600 font-bold">AQI 35</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Wind className="w-2 h-2" /> Wind <span className="text-[#333] font-bold">12 km/h</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Droplets className="w-2 h-2" /> Hum <span className="text-[#333] font-bold">25%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="h-10 w-[1px] bg-[#efefef]" />
+              <div className="flex flex-col items-center justify-center">
+                <Clock className="w-4 h-4 text-muted-foreground mb-1" />
+                <span className="text-xs font-black">{time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
+                <span className="text-[8px] text-muted-foreground font-bold uppercase">Local Time</span>
               </div>
             </div>
 
             <div className="h-10 w-[1px] bg-[#efefef]" />
 
+            {/* Feature 9: Dates */}
             <div className="flex items-center gap-4">
               <div className="flex flex-col items-center">
                 <CalendarIcon className="w-5 h-5 text-muted-foreground mb-1" />
@@ -144,6 +200,7 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-8">
+            {/* Feature 8: Trend View */}
             <button 
               onClick={handleTrendClick}
               className="flex items-center gap-3 border border-[#e6e6e6] rounded-lg px-4 py-2 bg-white shadow-sm hover:bg-gray-50 transition-all cursor-pointer"
@@ -155,6 +212,7 @@ export default function Home() {
               </div>
             </button>
 
+            {/* Feature 7: Live Data Animation */}
             <div className="flex items-center gap-3 border border-[#e6e6e6] rounded-lg px-4 py-2 bg-white shadow-sm">
               <div className="relative flex items-center justify-center w-8 h-8">
                 <div className="absolute inset-0 border-2 border-green-500/20 rounded-full border-t-green-500 animate-spin" />
@@ -165,9 +223,10 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-4">
+            {/* Feature 6: URL Buttons */}
             <div className="flex flex-col gap-1">
-              <button className="text-[10px] font-bold border border-[#e6e6e6] rounded px-4 py-1 bg-white hover:bg-gray-50 transition-colors cursor-pointer">Button Link 1</button>
-              <button className="text-[10px] font-bold border border-[#e6e6e6] rounded px-4 py-1 bg-white hover:bg-gray-50 transition-colors cursor-pointer">Button Link 2</button>
+              <button onClick={() => window.open('https://replit.com', '_blank')} className="text-[10px] font-bold border border-[#e6e6e6] rounded px-4 py-1 bg-white hover:bg-gray-50 transition-colors cursor-pointer">Button Link 1</button>
+              <button onClick={() => window.open('https://google.com', '_blank')} className="text-[10px] font-bold border border-[#e6e6e6] rounded px-4 py-1 bg-white hover:bg-gray-50 transition-colors cursor-pointer">Button Link 2</button>
             </div>
 
             <div className="flex flex-col gap-1 border-l border-[#efefef] pl-4">
@@ -177,6 +236,7 @@ export default function Home() {
               <button className="flex items-center gap-2 text-[10px] font-bold text-[#666] hover:text-[#111] opacity-50 cursor-not-allowed">
                 <Settings className="w-4 h-4" /> System Configuration
               </button>
+              {/* Feature 5: Notification Center */}
               <button 
                 onClick={handleNotificationClick}
                 className="flex items-center gap-2 text-[10px] font-bold text-[#666] hover:text-[#111] relative cursor-pointer"
@@ -191,18 +251,27 @@ export default function Home() {
 
       <main className="flex-1 flex overflow-hidden p-6 gap-6">
         <div className="flex-1 bg-white rounded-xl border border-[#efefef] shadow-sm relative overflow-hidden flex flex-col">
+          {/* Feature 2: Label-Search Dropdown */}
           <div className="absolute top-4 right-4 z-[1000]">
             <div className="relative group">
               <div className="bg-white border border-[#efefef] rounded shadow-sm px-3 py-1 flex items-center gap-4 text-xs font-bold w-48 justify-between cursor-pointer group-hover:bg-gray-50">
-                <span>{selectedRoom.label}</span>
+                <input 
+                  type="text" 
+                  placeholder={selectedRoom?.label || "Search label..."}
+                  className="bg-transparent border-none focus:ring-0 w-full text-xs font-bold placeholder:text-black"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
                 <ChevronDown className="w-3 h-3" />
               </div>
-              <div className="absolute top-full right-0 mt-1 w-full bg-white border border-[#efefef] rounded shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all">
+              <div className="absolute top-full right-0 mt-1 w-full bg-white border border-[#efefef] rounded shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all max-h-48 overflow-y-auto">
+                <div className="px-3 py-2 text-xs font-bold hover:bg-blue-50 cursor-pointer text-blue-600 border-b border-[#efefef]" onClick={() => { setSelectedRoom({ id: 'all', label: 'All' }); setSearchQuery(""); }}>All</div>
+                <div className="px-3 py-2 text-xs font-bold hover:bg-red-50 cursor-pointer text-red-600 border-b border-[#efefef]" onClick={() => { setSelectedRoom({ id: 'none', label: 'None' }); setSearchQuery(""); }}>None</div>
                 {ROOMS.map(room => (
                   <div 
                     key={room.id} 
                     className="px-3 py-2 text-xs font-bold hover:bg-gray-50 cursor-pointer"
-                    onClick={() => setSelectedRoom(room)}
+                    onClick={() => { setSelectedRoom(room); setSearchQuery(""); }}
                   >
                     {room.label}
                   </div>
@@ -211,6 +280,7 @@ export default function Home() {
             </div>
           </div>
 
+          {/* Feature 1: Leaflet Map */}
           <div className="flex-1 relative z-0">
             <MapContainer 
               center={MAKKAH_CENTER} 
@@ -223,26 +293,44 @@ export default function Home() {
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
               />
               <MapUpdater selectedRoom={selectedRoom} />
-              {ROOMS.map(room => (
+              <MapEvents onMapClick={() => setSelectedRoom(null)} />
+              {filteredRooms.map(room => (
                 <Polygon
                   key={room.id}
                   positions={room.positions as L.LatLngExpression[]}
                   pathOptions={{
-                    fillColor: selectedRoom.id === room.id ? '#fb923c' : (room.status === 'critical' ? '#ef4444' : room.status === 'warning' ? '#eab308' : '#22c55e'),
+                    fillColor: selectedRoom?.id === room.id ? '#fb923c' : (room.status === 'critical' ? '#ef4444' : room.status === 'warning' ? '#eab308' : '#22c55e'),
                     fillOpacity: 0.6,
                     color: '#fff',
                     weight: 2
                   }}
                   eventHandlers={{
-                    click: () => setSelectedRoom(room)
+                    click: (e) => {
+                      setSelectedRoom(room);
+                      L.DomEvent.stopPropagation(e);
+                    }
                   }}
-                />
+                >
+                  <Popup>
+                    <div className="p-2 min-w-[150px]">
+                      <h4 className="font-black text-sm mb-2 border-b pb-1">{room.label}</h4>
+                      <div className="space-y-1 text-[10px]">
+                        <div className="flex justify-between"><span>Temp:</span><span className="font-bold">38°C</span></div>
+                        <div className="flex justify-between"><span>Humidity:</span><span className="font-bold">35%</span></div>
+                        <div className="flex justify-between"><span>CO2:</span><span className="font-bold">450 ppm</span></div>
+                        <div className="flex justify-between"><span>Oxygen:</span><span className="font-bold">35</span></div>
+                        <div className="flex justify-between"><span>Status:</span><span className={`font-bold uppercase ${room.status === 'critical' ? 'text-red-500' : 'text-green-500'}`}>{room.status}</span></div>
+                      </div>
+                    </div>
+                  </Popup>
+                </Polygon>
               ))}
             </MapContainer>
           </div>
         </div>
 
         <aside className="w-[320px] flex flex-col gap-6 overflow-y-auto pr-2 custom-scrollbar">
+          {/* Feature 11: Static Data */}
           <div className="bg-white rounded-xl border border-[#efefef] p-6 shadow-sm space-y-4">
             <div className="flex items-center gap-4">
               <Users className="w-6 h-6 text-[#1a1a1a]" />
@@ -264,12 +352,14 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-[#efefef] p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-6">
-              <span className="text-sm font-black text-[#1a1a1a]">Label {selectedRoom.id} Information</span>
+          <div className="bg-white rounded-xl border border-[#efefef] p-6 shadow-sm flex flex-col min-h-fit">
+            <div className="flex items-center justify-between mb-4">
+              <span className="text-sm font-black text-[#1a1a1a]">Label {selectedRoom?.label || "---"} Information</span>
+              <span className="text-[8px] font-bold text-muted-foreground">Last Update: {new Date().toLocaleTimeString()}</span>
             </div>
             
-            <div className="space-y-4">
+            {/* Feature 12: Side Panel Data */}
+            <div className="space-y-3 mb-6">
               {[
                 { label: 'Temperature', value: '38 °C', icon: <Thermometer className="w-4 h-4" /> },
                 { label: 'Humidity', value: '35 %', icon: <Droplets className="w-4 h-4" /> },
@@ -279,7 +369,7 @@ export default function Home() {
                 { label: 'Oxygen Level', value: '35', icon: <Activity className="w-4 h-4" />, status: 'red' },
                 { label: 'PM2.5', value: '80 μg/m³', icon: <Activity className="w-4 h-4" /> }
               ].map((item, i) => (
-                <div key={i} className="flex items-center justify-between group py-1">
+                <div key={i} className="flex items-center justify-between group py-0.5">
                   <div className="flex items-center gap-3">
                     <div className="text-muted-foreground">{item.icon}</div>
                     <span className="text-xs font-bold text-[#666]">{item.label}</span>
@@ -294,9 +384,36 @@ export default function Home() {
               ))}
             </div>
 
+            {/* Feature 13: Temperature & Oxygen Charts (Moved above alerts as per request) */}
+            <div className="space-y-4 border-t border-[#efefef] pt-4 mb-6">
+              <div className="flex flex-col">
+                <span className="text-[10px] font-bold text-muted-foreground uppercase mb-2">Temperature History</span>
+                <div className="h-20 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={MOCK_CHART_DATA}>
+                      <Line type="monotone" dataKey="temp" stroke="#22c55e" strokeWidth={2} dot={false} />
+                      <Tooltip contentStyle={{ fontSize: '10px' }} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-[10px] font-bold text-muted-foreground uppercase mb-2">Oxygen Level History</span>
+                <div className="h-20 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={MOCK_CHART_DATA}>
+                      <Bar dataKey="oxygen" fill="#0ea5e9" radius={[2, 2, 0, 0]} />
+                      <Tooltip contentStyle={{ fontSize: '10px' }} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            </div>
+
+            {/* Feature 14: Latest Alerts */}
             <div 
               onClick={handleAlertClick}
-              className="mt-8 bg-red-50 border border-red-100 rounded-lg p-4 flex items-center gap-4 group cursor-pointer hover:bg-red-100 transition-colors"
+              className="bg-red-50 border border-red-100 rounded-lg p-4 flex items-center gap-4 group cursor-pointer hover:bg-red-100 transition-colors"
             >
               <div className="flex-1">
                 <h4 className="text-red-600 font-black text-xs uppercase mb-1 text-center">Alerts!</h4>
@@ -390,7 +507,7 @@ export default function Home() {
               <div className="p-4 border-b flex items-center justify-between bg-white">
                 <div className="flex items-center gap-2">
                   <TrendingUp className="w-5 h-5 text-gray-400" />
-                  <h3 className="font-black text-sm">Environmental Trends (1-Day View) <span className="ml-2 text-cyan-500 bg-cyan-50 px-2 py-0.5 rounded border border-cyan-100">{selectedRoom.label}</span></h3>
+                  <h3 className="font-black text-sm">Environmental Trends (1-Day View) <span className="ml-2 text-cyan-500 bg-cyan-50 px-2 py-0.5 rounded border border-cyan-100">{selectedRoom?.label || "---"}</span></h3>
                 </div>
                 <button onClick={() => setShowTrends(false)} className="text-red-500 hover:bg-red-50 p-1 rounded transition-colors cursor-pointer">
                   <X className="w-5 h-5" />
