@@ -44,9 +44,11 @@ const ROOMS = [
     status: 'normal',
     positions: [
       [21.4225, 39.8262],
-      [21.4230, 39.8262],
-      [21.4230, 39.8272],
-      [21.4225, 39.8272]
+      [21.4232, 39.8260],
+      [21.4235, 39.8265],
+      [21.4232, 39.8275],
+      [21.4225, 39.8272],
+      [21.4222, 39.8268]
     ]
   },
   { 
@@ -55,9 +57,11 @@ const ROOMS = [
     status: 'warning',
     positions: [
       [21.4215, 39.8252],
-      [21.4220, 39.8252],
-      [21.4220, 39.8262],
-      [21.4215, 39.8262]
+      [21.4222, 39.8250],
+      [21.4225, 39.8255],
+      [21.4222, 39.8265],
+      [21.4215, 39.8262],
+      [21.4212, 39.8258]
     ]
   },
   { 
@@ -66,9 +70,11 @@ const ROOMS = [
     status: 'critical',
     positions: [
       [21.4205, 39.8242],
-      [21.4210, 39.8242],
-      [21.4210, 39.8252],
-      [21.4205, 39.8252]
+      [21.4212, 39.8240],
+      [21.4215, 39.8245],
+      [21.4212, 39.8255],
+      [21.4205, 39.8252],
+      [21.4202, 39.8248]
     ]
   },
 ];
@@ -168,102 +174,102 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-[#f8f9fa] flex flex-col font-sans overflow-x-hidden relative">
       {/* Header */}
-      <header className="bg-white border-b border-[#efefef] px-6 py-2 sticky top-0 z-50">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-6">
+      <header className="bg-white border-b border-[#efefef] px-4 py-1.5 sticky top-0 z-50">
+        <div className="flex items-center justify-between gap-2 max-w-[1600px] mx-auto">
+          <div className="flex items-center gap-4">
             {/* Feature 10: Outside Temperature Pane */}
-            <div className="flex items-center gap-4 border border-[#efefef] rounded-lg p-3 bg-white shadow-sm min-w-[220px]">
+            <div className="flex items-center gap-3 border border-[#efefef] rounded-lg p-2 bg-white shadow-sm min-w-[200px]">
               <div className="flex flex-col">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Makkah</span>
+                <div className="flex items-center justify-between mb-0.5">
+                  <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider">Makkah</span>
                   <div className="flex items-center gap-1">
-                    <Sun className="w-3 h-3 text-yellow-500" />
-                    <span className="text-[8px] font-bold">Sunny</span>
+                    <Sun className="w-2.5 h-2.5 text-yellow-500" />
+                    <span className="text-[7px] font-bold">Sunny</span>
                   </div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-3xl font-black text-[#111]">42.3°C</span>
-                  <div className="flex flex-col text-[8px] text-muted-foreground leading-tight gap-0.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-2xl font-black text-[#111]">42.3°C</span>
+                  <div className="flex flex-col text-[7px] text-muted-foreground leading-tight gap-0.5">
                     <div className="flex items-center gap-1 bg-green-50 px-1 rounded">
-                      <Cloud className="w-2 h-2 text-green-600" /> <span className="text-green-600 font-bold">AQI 35</span>
+                      <Cloud className="w-1.5 h-1.5 text-green-600" /> <span className="text-green-600 font-bold">AQI 35</span>
                     </div>
                     <div className="flex items-center gap-1">
-                      <Wind className="w-2 h-2" /> Wind <span className="text-[#333] font-bold">12 km/h</span>
+                      <Wind className="w-1.5 h-1.5" /> Wind <span className="text-[#333] font-bold">12 km/h</span>
                     </div>
                     <div className="flex items-center gap-1">
-                      <Droplets className="w-2 h-2" /> Hum <span className="text-[#333] font-bold">25%</span>
+                      <Droplets className="w-1.5 h-1.5" /> Hum <span className="text-[#333] font-bold">25%</span>
                     </div>
                   </div>
                 </div>
               </div>
-              <div className="h-10 w-[1px] bg-[#efefef]" />
+              <div className="h-8 w-[1px] bg-[#efefef]" />
               <div className="flex flex-col items-center justify-center">
-                <Clock className="w-4 h-4 text-muted-foreground mb-1" />
-                <span className="text-xs font-black">{time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
-                <span className="text-[8px] text-muted-foreground font-bold uppercase">Local Time</span>
+                <Clock className="w-3.5 h-3.5 text-muted-foreground mb-0.5" />
+                <span className="text-[10px] font-black">{time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
+                <span className="text-[7px] text-muted-foreground font-bold uppercase tracking-tighter">Local Time</span>
               </div>
             </div>
 
-            <div className="h-10 w-[1px] bg-[#efefef]" />
+            <div className="h-8 w-[1px] bg-[#efefef]" />
 
             {/* Feature 9: Dates */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
               <div className="flex flex-col items-center">
-                <CalendarIcon className="w-5 h-5 text-muted-foreground mb-1" />
-                <span className="text-xs font-black">12 Feb 2025</span>
-                <span className="text-[9px] text-muted-foreground font-bold">ميلادي</span>
+                <CalendarIcon className="w-4 h-4 text-muted-foreground mb-0.5" />
+                <span className="text-[10px] font-black">12 Feb 2025</span>
+                <span className="text-[8px] text-muted-foreground font-bold">ميلادي</span>
               </div>
               <div className="flex flex-col items-center">
-                <Moon className="w-5 h-5 text-muted-foreground mb-1" />
-                <span className="text-xs font-black">١٤٤٧ / ١٢ / ٠٨</span>
-                <span className="text-[9px] text-muted-foreground font-bold">هجري</span>
+                <Moon className="w-4 h-4 text-muted-foreground mb-0.5" />
+                <span className="text-[10px] font-black">١٤٤٧ / ١٢ / ٠٨</span>
+                <span className="text-[8px] text-muted-foreground font-bold">هجري</span>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-8">
+          <div className="flex items-center gap-6">
             {/* Feature 8: Trend View */}
             <button 
               onClick={handleTrendClick}
-              className="flex items-center gap-3 border border-[#e6e6e6] rounded-lg px-4 py-2 bg-white shadow-sm hover:bg-gray-50 transition-all cursor-pointer"
+              className="flex items-center gap-2 border border-[#e6e6e6] rounded-lg px-3 py-1.5 bg-white shadow-sm hover:bg-gray-50 transition-all cursor-pointer"
             >
-              <TrendingUp className="w-5 h-5 text-[#2c3e50]" />
+              <TrendingUp className="w-4 h-4 text-[#2c3e50]" />
               <div className="flex flex-col items-start">
-                <span className="text-sm font-black">Trend View</span>
-                <span className="text-[10px] text-muted-foreground font-bold">Historical Data</span>
+                <span className="text-xs font-black">Trend View</span>
+                <span className="text-[9px] text-muted-foreground font-bold">Historical Data</span>
               </div>
             </button>
 
             {/* Feature 7: Live Data Animation */}
-            <div className="flex items-center gap-3 border border-[#e6e6e6] rounded-lg px-4 py-2 bg-white shadow-sm">
-              <div className="relative flex items-center justify-center w-8 h-8">
+            <div className="flex items-center gap-2 border border-[#e6e6e6] rounded-lg px-3 py-1.5 bg-white shadow-sm">
+              <div className="relative flex items-center justify-center w-6 h-6">
                 <div className="absolute inset-0 border-2 border-green-500/20 rounded-full border-t-green-500 animate-spin" />
-                <div className="w-2 h-2 bg-green-500 rounded-full" />
+                <div className="w-1.5 h-1.5 bg-green-500 rounded-full" />
               </div>
-              <span className="text-sm font-black">Live Data</span>
+              <span className="text-xs font-black">Live Data</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             {/* Feature 6: URL Buttons */}
-            <div className="flex flex-col gap-1">
-              <button onClick={() => window.open('https://replit.com', '_blank')} className="text-[10px] font-bold border border-[#e6e6e6] rounded px-4 py-1 bg-white hover:bg-gray-50 transition-colors cursor-pointer">Button Link 1</button>
-              <button onClick={() => window.open('https://google.com', '_blank')} className="text-[10px] font-bold border border-[#e6e6e6] rounded px-4 py-1 bg-white hover:bg-gray-50 transition-colors cursor-pointer">Button Link 2</button>
+            <div className="flex flex-col gap-0.5">
+              <button onClick={() => window.open('https://replit.com', '_blank')} className="text-[9px] font-bold border border-[#e6e6e6] rounded px-3 py-0.5 bg-white hover:bg-gray-50 transition-colors cursor-pointer">Button Link 1</button>
+              <button onClick={() => window.open('https://google.com', '_blank')} className="text-[9px] font-bold border border-[#e6e6e6] rounded px-3 py-0.5 bg-white hover:bg-gray-50 transition-colors cursor-pointer">Button Link 2</button>
             </div>
 
-            <div className="flex flex-col gap-1 border-l border-[#efefef] pl-4">
-              <button className="flex items-center gap-2 text-[10px] font-bold text-[#666] hover:text-[#111] cursor-pointer">
-                <Globe className="w-4 h-4" /> Language
+            <div className="flex flex-col gap-0.5 border-l border-[#efefef] pl-3">
+              <button className="flex items-center gap-1.5 text-[9px] font-bold text-[#666] hover:text-[#111] cursor-pointer">
+                <Globe className="w-3.5 h-3.5" /> Language
               </button>
-              <button className="flex items-center gap-2 text-[10px] font-bold text-[#666] hover:text-[#111] opacity-50 cursor-not-allowed">
-                <Settings className="w-4 h-4" /> System Configuration
+              <button className="flex items-center gap-1.5 text-[9px] font-bold text-[#666] hover:text-[#111] opacity-50 cursor-not-allowed">
+                <Settings className="w-3.5 h-3.5" /> System Configuration
               </button>
               {/* Feature 5: Notification Center */}
               <button 
                 onClick={handleNotificationClick}
-                className="flex items-center gap-2 text-[10px] font-bold text-[#666] hover:text-[#111] relative cursor-pointer"
+                className="flex items-center gap-1.5 text-[9px] font-bold text-[#666] hover:text-[#111] relative cursor-pointer"
               >
-                <Bell className="w-4 h-4" /> Notification Center
+                <Bell className="w-3.5 h-3.5" /> Notification Center
                 <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full animate-pulse" />
               </button>
             </div>
