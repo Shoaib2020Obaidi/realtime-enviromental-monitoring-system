@@ -128,10 +128,10 @@ export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
   const [time, setTime] = useState(new Date());
   const [notifications, setNotifications] = useState([
-    { id: 1, label: 'label 0/50', msg: 'High Temperature 40°C', time: '5m ago', color: 'red' },
-    { id: 2, label: 'label 0/50', msg: 'Low Oxygen Level', time: '10m ago', color: 'orange' },
-    { id: 3, label: 'label 12/68', msg: 'CO2 Raised', time: '15m ago', color: 'orange' },
-    { id: 4, label: 'label 12/68', msg: 'Bad Air Quality', time: '20m ago', color: 'red' },
+    { id: 1, label: 'label 0/50', msg: 'High Temperature 40°C', time: new Date(Date.now() - 300000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }), color: 'red' },
+    { id: 2, label: 'label 0/50', msg: 'Low Oxygen Level', time: new Date(Date.now() - 600000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }), color: 'orange' },
+    { id: 3, label: 'label 12/68', msg: 'CO2 Raised', time: new Date(Date.now() - 900000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }), color: 'orange' },
+    { id: 4, label: 'label 12/68', msg: 'Bad Air Quality', time: new Date(Date.now() - 1200000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }), color: 'red' },
   ]);
   const [chartData, setChartData] = useState(generateChartData());
   const [isRotating, setIsRotating] = useState(true);
@@ -171,7 +171,7 @@ export default function Home() {
         id: Date.now(),
         label: ROOMS[Math.floor(Math.random() * ROOMS.length)].label,
         msg: 'New Alert Detected',
-        time: 'Just now',
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
         color: Math.random() > 0.5 ? 'red' : 'orange'
       };
       setNotifications(prev => [newAlert, ...prev]);
